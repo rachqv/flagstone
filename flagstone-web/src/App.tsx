@@ -1,20 +1,47 @@
 import { useEffect, useState } from 'react'
-import { fetchStatus } from './api/status'
+import { Navigate, Route, Routes } from 'react-router'
+import { getCurrentUser, type User } from './api/auth'
+import AuthPage from './pages/AuthPage'
+import HomePage from './pages/HomePage'
 
 const App = () => {
-  const [message, setMessage] = useState('Loading…')
+  // undefined: not checked yet, null: logged out
+  const [user, setUser] = useState<User | null>()
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
-    fetchStatus()
-      .then((status) => setMessage(status.message))
-      .catch(() => setMessage("Can't reach the backend"))
+    getCurrentUser()
+      .then(setUser)
+      .catch(() => setFailed(true))
   }, [])
 
+  if (failed) return <p role="alert">Can't reach the server.</p>
+  if (user === undefined) return <p>Loading…</p>
+
+  if (user === null) {
+    return (
+      <Routes>
+        <Route
+          path="/login"
+          element={<AuthPage key="login" mode="login" onLogin={setUser} />}
+        />
+        <Route
+          path="/signup"
+          element={<AuthPage key="signup" mode="signup" onLogin={setUser} />}
+        />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    )
+  }
+
   return (
-    <main>
-      <h1>Flagstone</h1>
-      <p>{message}</p>
-    </main>
+    <Routes>
+      <Route
+        path="/"
+        element={<HomePage user={user} onLogout={() => setUser(null)} />}
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   )
 }
 
