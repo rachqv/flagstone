@@ -4,11 +4,10 @@
 
 A feature flag service for teams: turn application features on or off from a dashboard, without redeploying.
 
-> **Status:** early development. You can sign up, log in and log out; the features below are planned.
+> **Status:** early development. You can create projects and switch their feature flags on and off; the features below are planned.
 
 ## Planned features
 
-- Projects with feature flags that can be switched on and off
 - An API that applications call to read their flags, secured with API keys
 - An audit log of who changed what
 

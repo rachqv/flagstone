@@ -1,13 +1,14 @@
 import { useState } from 'react'
+import { Link, Outlet } from 'react-router'
 import { logOut, type User } from '../api/auth'
-import Brand from '../components/Brand'
+import Brand from './Brand'
 
-interface HomePageProps {
+interface LayoutProps {
   user: User
   onLogout: () => void
 }
 
-const HomePage = ({ user, onLogout }: HomePageProps) => {
+const Layout = ({ user, onLogout }: LayoutProps) => {
   const [error, setError] = useState('')
 
   const handleLogout = () =>
@@ -18,7 +19,9 @@ const HomePage = ({ user, onLogout }: HomePageProps) => {
   return (
     <>
       <header className="topbar">
-        <Brand />
+        <Link to="/">
+          <Brand />
+        </Link>
         <span className="muted">{user.email}</span>
         <button className="secondary" onClick={handleLogout}>
           Log out
@@ -26,11 +29,10 @@ const HomePage = ({ user, onLogout }: HomePageProps) => {
       </header>
       <main className="page">
         {error && <p role="alert">{error}</p>}
-        <h1>Projects</h1>
-        <p className="muted">You don't have any projects yet.</p>
+        <Outlet />
       </main>
     </>
   )
 }
 
-export default HomePage
+export default Layout
