@@ -15,8 +15,14 @@ const App = () => {
       .catch(() => setFailed(true))
   }, [])
 
-  if (failed) return <p role="alert">Can't reach the server.</p>
-  if (user === undefined) return <p>Loading…</p>
+  if (failed) {
+    return (
+      <main className="centered">
+        <p role="alert">Can't reach the server.</p>
+      </main>
+    )
+  }
+  if (user === undefined) return <main className="centered">Loading…</main>
 
   if (user === null) {
     return (

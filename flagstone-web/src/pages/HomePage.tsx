@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { logOut, type User } from '../api/auth'
+import Brand from '../components/Brand'
 
 interface HomePageProps {
   user: User
@@ -15,12 +16,20 @@ const HomePage = ({ user, onLogout }: HomePageProps) => {
       .catch((e: Error) => setError(e.message))
 
   return (
-    <main>
-      <h1>Flagstone</h1>
-      <p>Logged in as {user.email}</p>
-      {error && <p role="alert">{error}</p>}
-      <button onClick={handleLogout}>Log out</button>
-    </main>
+    <>
+      <header className="topbar">
+        <Brand />
+        <span className="muted">{user.email}</span>
+        <button className="secondary" onClick={handleLogout}>
+          Log out
+        </button>
+      </header>
+      <main className="page">
+        {error && <p role="alert">{error}</p>}
+        <h1>Projects</h1>
+        <p className="muted">You don't have any projects yet.</p>
+      </main>
+    </>
   )
 }
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { getCurrentUser, logIn, signUp, type User } from '../api/auth'
+import Brand from '../components/Brand'
 
 interface AuthPageProps {
   mode: 'login' | 'signup'
@@ -30,40 +31,38 @@ const AuthPage = ({ mode, onLogin }: AuthPageProps) => {
   }
 
   return (
-    <main>
-      <h1>{title}</h1>
+    <main className="centered">
+      <Brand />
       <form
+        className="card"
         onSubmit={(event) => {
           event.preventDefault()
           void submit()
         }}
       >
-        <p>
-          <label>
-            Email{' '}
-            <input
-              type="email"
-              autoComplete="username"
-              maxLength={254}
-              required
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
-            />
-          </label>
-        </p>
-        <p>
-          <label>
-            Password{' '}
-            <input
-              type="password"
-              autoComplete={isSignUp ? 'new-password' : 'current-password'}
-              minLength={isSignUp ? 8 : undefined}
-              required
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </label>
-        </p>
+        <h1>{title}</h1>
+        <label>
+          Email
+          <input
+            type="email"
+            autoComplete="username"
+            maxLength={254}
+            required
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
+          />
+        </label>
+        <label>
+          Password
+          <input
+            type="password"
+            autoComplete={isSignUp ? 'new-password' : 'current-password'}
+            minLength={isSignUp ? 8 : undefined}
+            required
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </label>
         {error && <p role="alert">{error}</p>}
         <button disabled={submitting}>{title}</button>
       </form>
