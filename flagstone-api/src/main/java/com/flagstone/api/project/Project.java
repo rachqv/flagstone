@@ -31,7 +31,7 @@ class Project {
 
 	Project(UserAccount owner, String name) {
 		this.owner = owner;
-		this.name = name.strip();
+		rename(name);
 		this.createdAt = Instant.now();
 	}
 
@@ -41,6 +41,10 @@ class Project {
 
 	String getName() {
 		return name;
+	}
+
+	void rename(String name) {
+		this.name = name.strip();
 	}
 
 }

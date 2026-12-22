@@ -10,6 +10,7 @@ import jakarta.validation.Valid;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PatchMapping;
@@ -44,7 +45,7 @@ class ProjectController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	ProjectResponse createProject(@Valid @RequestBody CreateProjectRequest request, Principal principal) {
+	ProjectResponse createProject(@Valid @RequestBody ProjectRequest request, Principal principal) {
 		UserAccount owner = users.findByEmail(principal.getName())
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED));
 		return ProjectResponse.from(projects.save(new Project(owner, request.name())));
@@ -53,6 +54,20 @@ class ProjectController {
 	@GetMapping("/{projectId}")
 	ProjectResponse getProject(@PathVariable Long projectId, Principal principal) {
 		return ProjectResponse.from(findOwnedProject(projectId, principal));
+	}
+
+	@PatchMapping("/{projectId}")
+	ProjectResponse renameProject(@PathVariable Long projectId, @Valid @RequestBody ProjectRequest request,
+			Principal principal) {
+		Project project = findOwnedProject(projectId, principal);
+		project.rename(request.name());
+		return ProjectResponse.from(projects.save(project));
+	}
+
+	@DeleteMapping("/{projectId}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void deleteProject(@PathVariable Long projectId, Principal principal) {
+		projects.delete(findOwnedProject(projectId, principal));
 	}
 
 	@GetMapping("/{projectId}/flags")
@@ -66,16 +81,21 @@ class ProjectController {
 	FlagResponse createFlag(@PathVariable Long projectId, @Valid @RequestBody CreateFlagRequest request,
 			Principal principal) {
 		Project project = findOwnedProject(projectId, principal);
-		return FlagResponse.from(flags.save(new Flag(project, request.name())));
+		return FlagResponse.from(flags.save(new Flag(project, request.name(), request.description())));
 	}
 
 	@PatchMapping("/{projectId}/flags/{flagId}")
 	FlagResponse updateFlag(@PathVariable Long projectId, @PathVariable Long flagId,
 			@Valid @RequestBody UpdateFlagRequest request, Principal principal) {
-		Flag flag = flags.findByIdAndProject(flagId, findOwnedProject(projectId, principal))
-			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+		Flag flag = findOwnedFlag(projectId, flagId, principal);
 		flag.setEnabled(request.enabled());
 		return FlagResponse.from(flags.save(flag));
+	}
+
+	@DeleteMapping("/{projectId}/flags/{flagId}")
+	@ResponseStatus(HttpStatus.NO_CONTENT)
+	void deleteFlag(@PathVariable Long projectId, @PathVariable Long flagId, Principal principal) {
+		flags.delete(findOwnedFlag(projectId, flagId, principal));
 	}
 
 	@ExceptionHandler(DataIntegrityViolationException.class)
@@ -85,6 +105,11 @@ class ProjectController {
 
 	private Project findOwnedProject(Long projectId, Principal principal) {
 		return projects.findByIdAndOwnerEmail(projectId, principal.getName())
+			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+	}
+
+	private Flag findOwnedFlag(Long projectId, Long flagId, Principal principal) {
+		return flags.findByIdAndProject(flagId, findOwnedProject(projectId, principal))
 			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
 	}
 

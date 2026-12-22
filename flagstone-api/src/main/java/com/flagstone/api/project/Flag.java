@@ -23,6 +23,8 @@ class Flag {
 
 	private String name;
 
+	private String description;
+
 	private boolean enabled;
 
 	private Instant createdAt;
@@ -30,9 +32,10 @@ class Flag {
 	protected Flag() {
 	}
 
-	Flag(Project project, String name) {
+	Flag(Project project, String name, String description) {
 		this.project = project;
 		this.name = name;
+		this.description = description;
 		this.createdAt = Instant.now();
 	}
 
@@ -42,6 +45,10 @@ class Flag {
 
 	String getName() {
 		return name;
+	}
+
+	String getDescription() {
+		return description;
 	}
 
 	boolean isEnabled() {

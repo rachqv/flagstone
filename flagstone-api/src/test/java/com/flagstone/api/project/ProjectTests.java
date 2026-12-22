@@ -1,6 +1,8 @@
 package com.flagstone.api.project;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.web.context.HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -43,6 +45,9 @@ class ProjectTests {
 	@Autowired
 	private UserAccountRepository users;
 
+	@Autowired
+	private FlagRepository flagRepository;
+
 	@BeforeEach
 	void createUsers() {
 		users.deleteAll();
@@ -75,6 +80,50 @@ class ProjectTests {
 	}
 
 	@Test
+	void renamesProject() throws Exception {
+		String project = createProject(ADA, "Shop");
+		createProject(ADA, "Blog");
+
+		send(ADA, patch(project), "{\"name\": \"Store\"}").andExpect(status().isOk());
+		send(ADA, get(project)).andExpect(jsonPath("$.name").value("Store"));
+
+		send(ADA, patch(project), "{\"name\": \"Blog\"}").andExpect(status().isConflict());
+		send(ADA, get(project)).andExpect(jsonPath("$.name").value("Store"));
+	}
+
+	@Test
+	void deletesFlag() throws Exception {
+		String flags = createProject(ADA, "Shop") + "/flags";
+		String flag = flags + "/" + createFlag(ADA, flags, "new-checkout");
+		createFlag(ADA, flags, "dark-mode");
+
+		send(ADA, delete(flag)).andExpect(status().isNoContent());
+		send(ADA, get(flags)).andExpect(jsonPath("$.length()").value(1))
+			.andExpect(jsonPath("$[0].name").value("dark-mode"));
+	}
+
+	@Test
+	void deletesProjectWithItsFlags() throws Exception {
+		String project = createProject(ADA, "Shop");
+		createFlag(ADA, project + "/flags", "new-checkout");
+
+		send(ADA, delete(project)).andExpect(status().isNoContent());
+		send(ADA, get(project)).andExpect(status().isNotFound());
+		assertThat(flagRepository.count()).isZero();
+	}
+
+	@Test
+	void storesOptionalFlagDescription() throws Exception {
+		String flags = createProject(ADA, "Shop") + "/flags";
+		createFlag(ADA, flags, "dark-mode");
+		send(ADA, post(flags), "{\"name\": \"new-checkout\", \"description\": \"One-page checkout\"}")
+			.andExpect(status().isCreated());
+
+		send(ADA, get(flags)).andExpect(jsonPath("$[0].description").isEmpty())
+			.andExpect(jsonPath("$[1].description").value("One-page checkout"));
+	}
+
+	@Test
 	void hidesProjectsAndFlagsFromOtherUsers() throws Exception {
 		String project = createProject(ADA, "Shop");
 		String flags = project + "/flags";
@@ -85,6 +134,9 @@ class ProjectTests {
 		send(BOB, get(flags)).andExpect(status().isNotFound());
 		send(BOB, post(flags), "{\"name\": \"sneaky\"}").andExpect(status().isNotFound());
 		send(BOB, patch(flag), "{\"enabled\": true}").andExpect(status().isNotFound());
+		send(BOB, patch(project), "{\"name\": \"Mine\"}").andExpect(status().isNotFound());
+		send(BOB, delete(flag)).andExpect(status().isNotFound());
+		send(BOB, delete(project)).andExpect(status().isNotFound());
 
 		send(ADA, get(flags)).andExpect(jsonPath("$.length()").value(1))
 			.andExpect(jsonPath("$[0].enabled").value(false));
@@ -117,6 +169,8 @@ class ProjectTests {
 
 		send(ADA, post("/api/projects"), "{\"name\": \" \"}").andExpect(status().isBadRequest());
 		send(ADA, post(flags), "{\"name\": \"New Checkout\"}").andExpect(status().isBadRequest());
+		send(ADA, post(flags), "{\"name\": \"dark-mode\", \"description\": \"%s\"}".formatted("a".repeat(201)))
+			.andExpect(status().isBadRequest());
 		send(ADA, patch(flag), "{}").andExpect(status().isBadRequest());
 	}
 

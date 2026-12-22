@@ -2,12 +2,12 @@ const DEFAULT_ERROR = 'Something went wrong. Reload the page and try again.'
 
 export const get = async <T>(url: string): Promise<T> => {
   const response = await fetch(url)
-  if (!response.ok) throw new Error(DEFAULT_ERROR)
+  if (!response.ok) throw new Error(DEFAULT_ERROR, { cause: response.status })
   return response.json()
 }
 
 export const send = async (
-  method: 'POST' | 'PATCH',
+  method: 'POST' | 'PATCH' | 'DELETE',
   url: string,
   body?: object,
   errors: Record<number, string> = {},

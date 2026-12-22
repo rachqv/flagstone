@@ -149,14 +149,26 @@ button.secondary {
   text-decoration: none;
 }
 
-.add-form {
-  display: grid;
-  grid-template-columns: 1fr auto;
+.inline-form,
+.title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.5rem;
 }
 
-.add-form p {
-  grid-column: 1 / -1;
+.inline-form input {
+  flex: 1 1 12rem;
+}
+
+.inline-form p {
+  flex-basis: 100%;
+}
+
+.title h1 {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .list {
@@ -167,8 +179,21 @@ button.secondary {
   list-style: none;
 }
 
+.list li {
+  display: flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.list li:hover {
+  border-color: var(--accent);
+}
+
 .list a,
 .list label {
+  flex: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -177,15 +202,16 @@ button.secondary {
   overflow-wrap: anywhere;
   color: var(--text);
   text-decoration: none;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 8px;
   cursor: pointer;
 }
 
-.list a:hover,
-.list label:hover {
-  border-color: var(--accent);
+.list small {
+  display: block;
+  color: var(--muted);
+}
+
+.list button {
+  margin-right: 0.75rem;
 }
 
 [role='switch'] {

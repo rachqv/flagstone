@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import { createProject, getProjects, type Project } from '../api/projects'
-import AddForm from '../components/AddForm'
+import InlineForm from '../components/InlineForm'
 
 const ProjectsPage = () => {
   const [projects, setProjects] = useState<Project[]>()
@@ -13,8 +13,8 @@ const ProjectsPage = () => {
       .catch((e: Error) => setError(e.message))
   }, [])
 
-  const addProject = async (name: string) => {
-    await createProject(name)
+  const addProject = async (data: FormData) => {
+    await createProject(data.get('name') as string)
     setProjects(await getProjects())
   }
 
@@ -24,11 +24,15 @@ const ProjectsPage = () => {
   return (
     <>
       <h1>Projects</h1>
-      <AddForm
-        label="Project name"
-        placeholder="New project, such as My Shop"
-        onAdd={addProject}
-      />
+      <InlineForm button="Add" onSubmit={addProject}>
+        <input
+          name="name"
+          aria-label="Project name"
+          placeholder="New project, such as My Shop"
+          maxLength={100}
+          required
+        />
+      </InlineForm>
       {projects.length === 0 && (
         <p className="muted">You don't have any projects yet.</p>
       )}

@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router'
 import { getCurrentUser, type User } from './api/auth'
 import Layout from './components/Layout'
 import AuthPage from './pages/AuthPage'
+import NotFoundPage from './pages/NotFoundPage'
 import ProjectPage from './pages/ProjectPage'
 import ProjectsPage from './pages/ProjectsPage'
 
@@ -47,8 +48,10 @@ const App = () => {
       <Route element={<Layout user={user} onLogout={() => setUser(null)} />}>
         <Route path="/" element={<ProjectsPage />} />
         <Route path="/projects/:projectId" element={<ProjectPage />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
+      <Route path="/login" element={<Navigate to="/" replace />} />
+      <Route path="/signup" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }
