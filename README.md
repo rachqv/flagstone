@@ -1,5 +1,7 @@
 # Flagstone
 
+[![CI](https://github.com/rachqv/flagstone/actions/workflows/ci.yml/badge.svg)](https://github.com/rachqv/flagstone/actions/workflows/ci.yml)
+
 A feature flag service for teams: turn application features on or off from a dashboard, without redeploying.
 
 > **Status:** early development. You can sign up, log in and log out; the features below are planned.
